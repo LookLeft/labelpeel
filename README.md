@@ -2,7 +2,7 @@
 
 # Labelpeel
 
-A label designer for Brother P-touch printers that prints directly over Bluetooth or USB, in the browser or as an app for Mac and Android. It was built first for the **PT-E560BT** and has profiles for the rest of the PT range, plus [experimental support](#ql-label-printers-experimental) for the QL-800 series.
+A label designer for Brother P-touch printers that prints directly over Bluetooth or USB, in the browser or as an app for Mac and Android. It was built first for the **PT-E560BT** and has profiles for the rest of the PT range, plus [experimental support](#ql-label-printers-experimental) for the QL-800 series and the QL-500.
 
 ![The Labelpeel editor with a yellow "Warning – dual supply" label on 24 mm tape, templates on the left and tape settings on the right](screenshots/label-demo.png)
 
@@ -72,7 +72,7 @@ In a browser, printing needs Chrome or Edge on desktop, ChromeOS or Android. Fir
 | Connection | How |
 | --- | --- |
 | Bluetooth | Pair the printer in your OS settings, then choose **Connect printer → Bluetooth**. This uses Web Serial over Bluetooth Classic RFCOMM and needs Chrome 117 or later. On Windows you can also choose the printer's outgoing COM port. On macOS, pick the port starting with `cu.` (for example `cu.PT-E560BT…`): Chrome's direct Bluetooth link fails to open there. The printer showing "Not Connected" in macOS after pairing is normal. |
-| USB | Uses WebUSB. Works on macOS, Linux, ChromeOS and Android. On Windows, Brother's driver holds the device, so use Bluetooth there. On Linux, you may need a udev rule giving access to vendor `04f9`. |
+| USB | Uses WebUSB. Works on macOS, Linux, ChromeOS and Android. On Windows, Brother's driver holds the device (Chrome reports "Access denied"), so use Bluetooth there; for USB-only printers such as the QL series, switch the device to the WinUSB driver with [Zadig](https://zadig.akeo.ie/), which stops Windows printing to it through the Brother driver. On Linux, you may need a udev rule giving access to vendor `04f9`. |
 
 Over USB the printer reports the tape that is loaded. The app offers to switch your design to match it, and stops a design for wider tape from printing (with an override), since its edges would be lost.
 
@@ -87,6 +87,7 @@ The cut, half-cut and chain commands follow Brother's raster command reference b
 The **QL-800**, **QL-810W** and **QL-820NWB** print on Brother DK rolls over USB, using the same command family as the P-touch printers. Choose your model in **Connect printer** (USB detects it), then pick **DK roll** (continuous, 12–62 mm) or **DK labels** (die-cut sizes such as 29 × 90 mm and 62 × 100 mm) for the label. Die-cut labels have a fixed length, and the editor shades the strip at each end that the printer can't reach.
 
 - Turn **Editor Lite** off first: hold its button until the light goes out. Otherwise the printer shows up as a USB drive.
+- The older **QL-500** works the same way (tested on a real printer), but it has no automatic cutter: labels come out end to end and you cut them off with the lever on the printer. It has no Editor Lite to turn off.
 - Printing is black only; red and black on DK-22251 isn't supported yet.
 - The printer checks the loaded roll against the label and won't print if they differ, so Labelpeel offers to switch the design to the loaded roll.
 - Self-laminating and heat-shrink label types are hidden, since they need P-touch media. `.lbx` export is for P-touch labels only.

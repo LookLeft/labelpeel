@@ -61,6 +61,29 @@ describe('QL job', () => {
   });
 });
 
+describe('QL-500', () => {
+  const ql500 = profileById('ql-500');
+
+  it('is detected by USB id and shares the QL head', () => {
+    expect(profileByPid(0x2015)?.id).toBe('ql-500');
+    expect(lineBytes(ql500)).toBe(90);
+  });
+
+  it('sends no mode switch or cut commands', () => {
+    const line = new Uint8Array(90);
+    const out = concat(buildJob([{ lines: [line] }], ql500, { ...opts, mediaWidth: 62, mediaType: QL_CONTINUOUS }));
+    const expected = concat([
+      new Uint8Array(400),
+      new Uint8Array([0x1b, 0x40]),
+      new Uint8Array([0x1b, 0x69, 0x7a, 0xc6, 0x0a, 62, 0, 1, 0, 0, 0, 0, 0]),
+      new Uint8Array([0x1b, 0x69, 0x64, 35, 0]),
+      new Uint8Array([0x67, 0x00, 90]), line,
+      new Uint8Array([0x1a]),
+    ]);
+    expect(Array.from(out)).toEqual(Array.from(expected));
+  });
+});
+
 describe('QL head placement', () => {
   // Head column, numbered from the first bit sent (MSB of byte 0), as the
   // brother_ql driver lays out its 720-dot lines.
