@@ -30,6 +30,8 @@ export interface PrinterProfile {
   bluetooth: boolean;
   /** QL label printer (DK rolls): QL print information, raster lines and cutting. */
   ql: boolean;
+  /** Always in raster mode: takes no mode switch command (ESC i a / ESC i R). */
+  rasterOnly?: boolean;
   /** Not yet tested on a real printer: shown as a warning. */
   experimental?: string;
   /** Raster printing unsupported over this connection (e.g. P-Lite mode). */
@@ -132,6 +134,19 @@ export const PROFILES: PrinterProfile[] = [
   { ...ql, id: 'ql-800', name: 'QL-800', pids: [0x209b] },
   { ...ql, id: 'ql-810w', name: 'QL-810W', pids: [0x209c] },
   { ...ql, id: 'ql-820nwb', name: 'QL-820NWB', pids: [0x209d] },
+  // QL-500: same raster format, but no mode switch, no auto cutter (manual
+  // cutter lever) and so no ESC i M / A / K. USB only, no Editor Lite.
+  {
+    ...ql,
+    id: 'ql-500',
+    name: 'QL-500',
+    pids: [0x2015],
+    p700Init: false,
+    rasterOnly: true,
+    autoCut: false,
+    experimental: undefined,
+    notes: 'Tested on hardware.',
+  },
   {
     ...base,
     id: 'pt-p1230pc-plite',

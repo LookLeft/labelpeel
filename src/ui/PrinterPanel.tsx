@@ -113,7 +113,7 @@ export function PrinterPanel() {
                         <b>Bluetooth:</b> the PT-E560BT uses Bluetooth Classic. Pair it in your system settings, then choose it here (Chrome 117+ lists paired printers directly; on Windows you can also pick its outgoing COM port).<br />
                       </>
                     )}
-                    <b>USB:</b> works on macOS, Linux, ChromeOS and Android. On Windows the Brother driver holds the USB device, so use Bluetooth there.
+                    <b>USB:</b> works on macOS, Linux, ChromeOS and Android. On Windows the Brother driver holds the USB device, so use Bluetooth there, or for USB-only printers switch the device to the WinUSB driver with Zadig.
                   </div>
                 </>
               )}
@@ -152,7 +152,7 @@ export function PrinterPanel() {
                   <RefreshCw size={14} /> Status
                 </button>
                 <button className="btn" disabled={busy} onClick={() => run(() => feedAndCut(profile, doc.media))}>
-                  <Scissors size={14} /> Feed &amp; cut
+                  <Scissors size={14} /> {profile.autoCut ? 'Feed & cut' : 'Feed'}
                 </button>
                 {status && (
                   <button className="btn" onClick={useTape}>

@@ -31,7 +31,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function connectUsb(device?: USBDevice): Promise<Transport> {
   if (!supportsUsb()) throw new Error('WebUSB is not available in this browser. Use Chrome or Edge on desktop or Android.');
   const dev = device ?? (await navigator.usb.requestDevice({ filters: [{ vendorId: BROTHER_VID }] }));
-  await dev.open();
+  const driverHint =
+    'On Windows the Brother driver owns the device: use Bluetooth, or switch the device to WinUSB with Zadig. ' +
+    'On Linux, unload the usblp module (sudo rmmod usblp) or add a udev rule.';
+  try {
+    await dev.open();
+  } catch (e) {
+    throw new Error(`Could not open the printer's USB device (${(e as Error).message}). ${driverHint}`);
+  }
   if (dev.configuration === null) await dev.selectConfiguration(1);
   const config = dev.configuration!;
   // Prefer the printer-class interface (class 7); fall back to the first one
@@ -49,11 +56,7 @@ export async function connectUsb(device?: USBDevice): Promise<Transport> {
   try {
     await dev.claimInterface(pick.interfaceNumber);
   } catch (e) {
-    throw new Error(
-      `Could not claim the printer's USB interface (${(e as Error).message}). ` +
-        'On Windows the Brother driver owns the device: use Bluetooth, or switch the device to WinUSB with Zadig. ' +
-        'On Linux, unload the usblp module (sudo rmmod usblp) or add a udev rule.',
-    );
+    throw new Error(`Could not claim the printer's USB interface (${(e as Error).message}). ${driverHint}`);
   }
   const alt = pick.alternates.find((a) => a.interfaceClass === 7) ?? pick.alternates[0];
   const out = alt.endpoints.find((e) => e.type === 'bulk' && e.direction === 'out');

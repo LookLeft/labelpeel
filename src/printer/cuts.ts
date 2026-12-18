@@ -16,8 +16,11 @@ export interface CutPlan {
   summary: string;
 }
 
-export function cutPlan(count: number, print: PrintOptions, halfCutSupported: boolean, minimal: boolean): CutPlan {
+export function cutPlan(count: number, print: PrintOptions, halfCutSupported: boolean, minimal: boolean, autoCutSupported = true): CutPlan {
   const n = Math.max(0, count);
+  if (!autoCutSupported) {
+    return { joints: Array(Math.max(0, n - 1)).fill('none'), end: 'none', summary: "Labels print end to end. This printer has no automatic cutter: cut them off with the printer's cutter lever." };
+  }
   if (minimal) {
     return { joints: Array(Math.max(0, n - 1)).fill('none'), end: 'cut', summary: "Labels print end to end. Cutting is left to the printer's own settings (minimal command set is on)." };
   }

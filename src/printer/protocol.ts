@@ -29,6 +29,8 @@
 //   ESC i K bit3 = cut at end; feed margin 35 dots on continuous rolls, 0 on
 //   die-cut; no compression; raster lines are "g 00 n data" with no blank-line
 //   shortcut.
+// The QL-500 (profile.rasterOnly, !profile.autoCut) takes no mode switch and,
+// having no cutter, no ESC i M / ESC i A / ESC i K.
 
 import type { PrinterProfile } from './profiles';
 import { lineBytes } from './profiles';
@@ -248,16 +250,19 @@ export function buildJob(pages: RasterPage[], profile: PrinterProfile, opts: Job
 }
 
 function buildQlJob(pages: RasterPage[], profile: PrinterProfile, opts: JobOptions): Uint8Array[] {
-  const chunks: Uint8Array[] = [concat([cmdInvalidate(400), cmdInit()]), cmdRasterMode(profile)];
+  const chunks: Uint8Array[] = [concat([cmdInvalidate(400), cmdInit()])];
+  if (!profile.rasterOnly) chunks.push(cmdRasterMode(profile));
   const dieCut = opts.mediaType === QL_DIE_CUT;
   const bytesPerLine = lineBytes(profile);
   pages.forEach((page, idx) => {
     const last = idx === pages.length - 1;
     const header = [cmdQlPrintInfo(opts.mediaType ?? QL_CONTINUOUS, opts.mediaWidth, dieCut ? opts.mediaLength ?? 0 : 0, page.lines.length, idx === 0)];
-    header.push(cmdVariousMode(opts.autoCut && !opts.noCut, false));
-    if (opts.autoCut && !opts.noCut) header.push(cmdCutEvery(opts.cutEvery));
-    // ESC i K bit3: cut after the last label.
-    header.push(new Uint8Array([ESC, 0x69, 0x4b, !opts.chain && !opts.noCut ? 0x08 : 0]));
+    if (profile.autoCut) {
+      header.push(cmdVariousMode(opts.autoCut && !opts.noCut, false));
+      if (opts.autoCut && !opts.noCut) header.push(cmdCutEvery(opts.cutEvery));
+      // ESC i K bit3: cut after the last label.
+      header.push(new Uint8Array([ESC, 0x69, 0x4b, !opts.chain && !opts.noCut ? 0x08 : 0]));
+    }
     header.push(cmdMargin(dieCut ? 0 : 35));
     chunks.push(concat(header));
     let buf: Uint8Array[] = [];
